@@ -23,5 +23,5 @@ BaselineOfAlbum >> declareBlocOn: spec [
 
 	spec
 		baseline: 'Bloc'
-		with: [ spec repository: 'github://pharo-graphics/Bloc:v3.1.0' ]
+		with: [ spec repository: 'github://pharo-graphics/Bloc:v3.1.1' ]
 ]

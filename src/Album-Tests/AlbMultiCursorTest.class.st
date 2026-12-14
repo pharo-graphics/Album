@@ -20,8 +20,8 @@ AlbMultiCursorTest >> backspaceOracle: aSpec [
 	aSpec do: [ :each |
 		each = $|
 			ifTrue: [
-				(result notEmpty and: [ result last ~= $| ]) ifTrue: [ result removeLast ].
-				(result notEmpty and: [ result last = $| ]) ifFalse: [ result add: $| ] ]
+				(result isNotEmpty and: [ result last ~= $| ]) ifTrue: [ result removeLast ].
+				(result isNotEmpty and: [ result last = $| ]) ifFalse: [ result add: $| ] ]
 			ifFalse: [ result add: each ] ].
 	^ String withAll: result
 ]

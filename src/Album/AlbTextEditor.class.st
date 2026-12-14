@@ -276,7 +276,7 @@ AlbTextEditor >> hasEventHandlerAttribute [
 { #category : #testing }
 AlbTextEditor >> hasMultipleCursors [
 
-	^ self secondaryCursors notEmpty
+	^ self secondaryCursors isNotEmpty
 ]
 
 { #category : #'text - selection' }

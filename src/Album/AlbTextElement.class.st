@@ -87,7 +87,7 @@ AlbTextElement >> defaultMinWidth [
 { #category : #'cursor - accessing' }
 AlbTextElement >> hasCursor [
 
-	^ cursorElement isNotNil or: [ self secondaryCursorElements notEmpty ]
+	^ cursorElement isNotNil or: [ self secondaryCursorElements isNotEmpty ]
 ]
 
 { #category : #'cursor - accessing' }

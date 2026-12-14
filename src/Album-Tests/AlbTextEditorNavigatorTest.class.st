@@ -546,13 +546,13 @@ AlbTextEditorNavigatorTest >> test_cursor_moveToLineEnd_in_multiline [
 
 	theMovedEvents := OrderedCollection new.
 	space deferAndSettle: [
-			anEditor navigator
-				whenMoved: [ :anEvent | theMovedEvents add: anEvent ];
-				moveToLineEnd;
-				apply;
-				unsubscribe ].
+		anEditor navigator
+			whenMoved: [ :anEvent | theMovedEvents add: anEvent ];
+			moveToLineEnd;
+			apply;
+			unsubscribe ].
 
-	self assert: theMovedEvents notEmpty
+	self denyEmpty: theMovedEvents
 ]
 
 { #category : #'move to line start' }

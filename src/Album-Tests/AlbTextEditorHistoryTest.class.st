@@ -164,3 +164,44 @@ AlbTextEditorHistoryTest >> test_replace_text_from_inserted_event [
 
 	self assert: editor text asString equals: '*'
 ]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_undo_deletion_moves_cursor_after_text [
+
+	| editor |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	editor navigator
+		moveTo: 1;
+		apply.
+	editor text delete: 2 to: 4.
+	editor undo.
+	self assert: editor cursor position equals: 4
+]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_undo_deletion_restores_attributes [
+
+	| editor attribute |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	attribute := BlTextForegroundAttribute paint: Color red.
+	editor text attribute: attribute from: 2 to: 3.
+	editor deleter
+		from: 1 to: 5;
+		delete.
+	editor undo.
+	self assert: editor text asString equals: 'abcdef'.
+	self assert: ((1 to: 6) select: [ :index | (editor text attributesAt: index) includes: attribute ]) equals: #( 2 3 )
+]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_undo_replacement_restores_attributes [
+
+	| editor |
+	editor := 'plain' asRopedText onAlbum editor.
+	editor text delete: 1 to: 5.
+	editor text insertText: 'bold' asRopedText bold at: 0.
+	editor undo.
+	editor undo.
+	self assert: editor text asString equals: 'plain'.
+	self assertEmpty: (editor text attributesAt: 1)
+]

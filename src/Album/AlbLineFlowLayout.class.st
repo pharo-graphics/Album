@@ -78,26 +78,28 @@ AlbLineFlowLayout >> initialize [
 
 { #category : #layout }
 AlbLineFlowLayout >> layout: anElement in: aRectangle context: aBlElementBoundsUpdateContext [
-	| anOffsetX anOffsetY aLeft aTop |
 
+	| anOffsetX anOffsetY aLeft aTop |
 	anOffsetX := anElement padding left.
 	anOffsetY := anElement padding top.
 
 	aLeft := anOffsetX.
 	aTop := anOffsetY.
-	
+
 	lines do: [ :aLine |
 		aLine origin: aLeft @ aTop.
 		(aLine elementsIn: anElement) do: [ :aChildElement |
 			| aWidth aMarginedTop |
 			aLeft := aLeft + aChildElement margin left.
 
-			aMarginedTop := aTop .
+			aMarginedTop := aTop.
 			aMarginedTop := aChildElement supportsBaseline
-				ifTrue: [ aMarginedTop + (aLine baseline - aChildElement baselineOffset) ]
-				ifFalse: [ aMarginedTop + aChildElement margin top + ((aLine baseline - aChildElement measuredHeight) max: 0) ].
-			
+				                ifTrue: [ aMarginedTop + (aLine baseline - aChildElement baselineOffset) ]
+				                ifFalse: [ aMarginedTop + aChildElement margin top + (aLine baseline - aChildElement measuredHeight max: 0) ].
+
 			aWidth := aChildElement measuredWidth.
+			"A space at the end of a full line goes over the end of the last word, otherwise its cursor would be out of the editor"
+			(aLine isSpace: aChildElement) ifTrue: [ aLeft := aLeft min: (anOffsetX + aLine maxWidth - aWidth max: anOffsetX) ].
 			"we computed layout bounds for the element, let it apply it"
 			aChildElement applyLayoutIn: (aLeft @ aMarginedTop extent: aChildElement measuredExtent) context: aBlElementBoundsUpdateContext.
 			"offset width for the next element"
@@ -105,7 +107,7 @@ AlbLineFlowLayout >> layout: anElement in: aRectangle context: aBlElementBoundsU
 		"prepare values for the next line"
 		aLeft := anOffsetX.
 		aTop := aTop + aLine height + lineSpacing ].
-	
+
 	self layoutIgnored: anElement context: aBlElementBoundsUpdateContext
 ]
 

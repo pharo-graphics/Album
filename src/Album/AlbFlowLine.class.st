@@ -22,20 +22,21 @@ Class {
 
 { #category : #adding }
 AlbFlowLine >> add: anElement [
-
 	"Try to assign a given element to this line (if possible) or create a new line.
 	Return a line to which next element should be tried to added"
 
 	<return: #AlbFlowLine>
 	| currentLine textFlow |
 	textFlow := anElement constraints albumTextFlow.
-	textFlow shouldPushLine ifTrue: [ 
+	textFlow shouldPushLine ifTrue: [
 		pushedQueue addLast: anElement.
 		^ self ].
 
-	currentLine := ((self hasSpaceFor: anElement) and: [ textFlow shouldBreakLineBefore not ])
-		               ifTrue: [ self push: anElement ]
-		               ifFalse: [ self nextLine push: anElement ].
+	currentLine := (textFlow shouldBreakLineBefore not and: [ (self hasSpaceFor: anElement) or: [ self isSpace: anElement ] ])
+		               ifTrue: [ self ]
+		               ifFalse: [ self nextLine ].
+	(currentLine hasSpaceFor: anElement) ifFalse: [ currentLine shrink: anElement ].
+	currentLine push: anElement.
 
 	^ textFlow shouldBreakLineAfter
 		  ifTrue: [ currentLine nextLine ]
@@ -186,6 +187,14 @@ AlbFlowLine >> isEmpty [
 	^ elements isNil or: [ elements isEmpty ]
 ]
 
+{ #category : #testing }
+AlbFlowLine >> isSpace: anElement [
+	"Return true if the given element shows a space, false otherwise"
+
+	<return: #Boolean>
+	^ anElement isTextElement and: [ anElement text size = 1 and: [ anElement text first = Character space ] ]
+]
+
 { #category : #enumerating }
 AlbFlowLine >> lastElementDo: aBlock [
 
@@ -267,6 +276,13 @@ AlbFlowLine >> reset [
 	pushedQueue := nil.
 
 	nextLine ifNotNil: [ :aNextLine | aNextLine reset ]
+]
+
+{ #category : #private }
+AlbFlowLine >> shrink: aSpaceElement [
+	"Give to the space only the width that I have left, so that it covers the last word as little as possible when it is selected"
+
+	aSpaceElement measure: (BlExtentMeasurementSpec exact: (availableWidth - aSpaceElement margin width max: 0) @ aSpaceElement measuredHeight)
 ]
 
 { #category : #geometry }

@@ -5,6 +5,95 @@ Class {
 }
 
 { #category : #tests }
+AlbTextEditorHistoryTest >> test_can_undo_and_redo [
+
+	| editor |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	self deny: editor history canUndo.
+	self deny: editor history canRedo.
+	editor text delete: 1 to: 2.
+	self assert: editor history canUndo.
+	self deny: editor history canRedo.
+	editor undo.
+	self deny: editor history canUndo.
+	self assert: editor history canRedo
+]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_can_undo_and_redo_when_told_of_a_change [
+
+	| editor states |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	states := OrderedCollection new.
+	editor text delete: 1 to: 2.
+	editor addEventHandler: (BlEventHandler
+		 on: AlbTextEditedEvent
+		 do: [ states add: editor history canUndo -> editor history canRedo ]).
+	editor undo.
+	editor redo.
+	self assert: states asArray equals: {
+		(false -> true).
+		(true -> false) }
+]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_cannot_undo_when_told_of_a_deletion_not_recorded [
+
+	| editor states |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	states := OrderedCollection new.
+	editor history disable.
+	editor addEventHandler: (BlEventHandler
+		 on: AlbTextEditedEvent
+		 do: [ states add: editor history canUndo ]).
+	editor deleter
+		from: 0 to: 2;
+		delete.
+	self assert: states asArray equals: #( false )
+]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_cannot_undo_when_told_of_the_undo_of_an_insertion [
+
+	| editor states |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	states := OrderedCollection new.
+	editor inserter
+		atEnd;
+		string: 'g';
+		insert.
+	editor addEventHandler: (BlEventHandler
+		 on: AlbTextEditedEvent
+		 do: [ states add: editor history canUndo ]).
+	editor undo.
+	self assert: states asArray equals: #( false )
+]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_disabled_history_records_nothing [
+
+	| editor |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	editor history disable.
+	editor text delete: 1 to: 2.
+	self deny: editor history canUndo.
+	editor history enable.
+	editor text delete: 1 to: 2.
+	self assert: editor history canUndo
+]
+
+{ #category : #tests }
+AlbTextEditorHistoryTest >> test_disabled_history_stays_disabled_with_a_new_text [
+
+	| editor |
+	editor := 'abcdef' asRopedText onAlbum editor.
+	editor history disable.
+	editor text: 'another' asRopedText.
+	editor text delete: 1 to: 2.
+	self deny: editor history canUndo
+]
+
+{ #category : #tests }
 AlbTextEditorHistoryTest >> test_insert_at_two_indices_and_undo_then_redo [
 
 	| editorElement editor |

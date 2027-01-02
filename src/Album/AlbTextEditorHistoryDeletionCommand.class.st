@@ -54,12 +54,12 @@ AlbTextEditorHistoryDeletionCommand >> undoIndices: anObject [
 
 { #category : #'api - undo/redo' }
 AlbTextEditorHistoryDeletionCommand >> undoOn: aTextEditor [
-	| anInserter |
+
+	| inserter |
 	aTextEditor deselecter all deselect.
-	
-	anInserter := aTextEditor inserter.
-	texts
-		with: undoIndices
-		do: [ :eachText :eachIndex | anInserter text: eachText characters asString; at: eachIndex -1 ].
-	anInserter insert
+	inserter := aTextEditor inserter.
+	"The inserter would only insert the characters, which take the attributes of the text around them"
+	texts reverseWith: undoIndices do: [ :text :index |
+		aTextEditor text insertText: text at: index - 1.
+		inserter privateUpdateCursorsAfterInsertion: text at: index - 1 ]
 ]
